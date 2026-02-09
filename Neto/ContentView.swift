@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - 1. VERİ MODELİ
+// MARK: - Data Model
 @Model
 class Expense {
     var title: String
@@ -31,30 +31,26 @@ enum ExpenseType: String, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - 2. ANA EKRAN (TASARIM)
+// MARK: - Main UI View
 struct ContentView: View {
-    // Veri Tabanı Bağlantısı
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Expense.amount, order: .reverse) private var harcamalar: [Expense]
     
-    // Ayarlar (Hafızada tutulur)
+    // Persistent User Settings
     @AppStorage("kullanici_maas") private var maas: Double = 50000
     @AppStorage("isDarkMode") private var isDarkMode = false
     
-    // Sayfa Kontrolleri
+    // UI State Management
     @State private var showingAddExpense = false
     @State private var showingEditMaas = false
-    
-    // Yeni Gider Değişkenleri
     @State private var newTitle = ""
     @State private var newAmount = ""
     @State private var selectedType: ExpenseType = .zorunlu
     @State private var tempMaas = ""
     
-    // Hesaplamalar
+    // Calculated Properties
     var toplamGider: Double { harcamalar.reduce(0) { $0 + $1.amount } }
     
-    // İstatistik Barı Hesabı
     func totalForType(_ type: ExpenseType) -> Double {
         harcamalar.filter { $0.type == type }.reduce(0) { $0 + $1.amount }
     }
@@ -62,18 +58,17 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // Arka Plan (Tema Uyumlu)
+                // Background Layer
                 (isDarkMode ? Color.black : Color(white: 0.96)).ignoresSafeArea()
                 
                 VStack(spacing: 0) {
                     
-                    // --- SİYAH KART ALANI ---
+                    // --- Header Card Section ---
                     Button(action: {
                         tempMaas = String(format: "%.0f", maas)
                         showingEditMaas = true
                     }) {
                         VStack(alignment: .leading, spacing: 18) {
-                            // Maaş
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {
                                     Text("Toplam Maaş").font(.caption).foregroundColor(.white.opacity(0.7))
@@ -84,7 +79,7 @@ struct ContentView: View {
                                     .foregroundColor(.white)
                             }
                             
-                            // Renkli İstatistik Çubuğu
+                            // Visual Distribution Bar
                             if toplamGider > 0 {
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text("Harcama Dağılımı").font(.system(size: 10, weight: .bold)).foregroundColor(.white.opacity(0.5))
@@ -106,7 +101,6 @@ struct ContentView: View {
                             
                             Divider().background(Color.white.opacity(0.2))
                             
-                            // Alt Bilgiler
                             HStack {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text("Kalan Tutar").font(.caption2).foregroundColor(.white.opacity(0.5))
@@ -127,7 +121,7 @@ struct ContentView: View {
                     .buttonStyle(PlainButtonStyle())
                     .padding()
                     
-                    // --- LİSTE BAŞLIĞI ---
+                    // --- List Header ---
                     HStack {
                         Text("HARCAMALAR")
                             .font(.system(size: 12, weight: .bold))
@@ -142,7 +136,7 @@ struct ContentView: View {
                     .padding(.horizontal, 25)
                     .padding(.bottom, 10)
                     
-                    // --- HARCAMA LİSTESİ ---
+                    // --- Expense List Section ---
                     if harcamalar.isEmpty {
                         ContentUnavailableView("Harcama Yok", systemImage: "chart.pie", description: Text("Giderlerini ekleyerek dağılımı gör."))
                             .padding(.top, 50)
@@ -161,7 +155,6 @@ struct ContentView: View {
                                         .bold()
                                 }
                                 .listRowBackground(Color.clear)
-                                // --- YENİ EKLENEN SİLME KODU ---
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive) {
                                         modelContext.delete(item)
@@ -169,7 +162,6 @@ struct ContentView: View {
                                         Label("Sil", systemImage: "trash.fill")
                                     }
                                 }
-                                // -------------------------------
                             }
                         }
                         .listStyle(.plain)
@@ -188,7 +180,7 @@ struct ContentView: View {
                     }
                 }
             }
-            // --- PENCERELER ---
+            // --- Modals & Sheets ---
             .sheet(isPresented: $showingEditMaas) {
                 NavigationStack {
                     Form {
@@ -220,7 +212,7 @@ struct ContentView: View {
         }
     }
     
-    // --- İŞLEVLER ---
+    // MARK: - Helper Methods
     func addExpense() {
         if let amount = Double(newAmount) {
             let expense = Expense(title: newTitle, amount: amount, type: selectedType)

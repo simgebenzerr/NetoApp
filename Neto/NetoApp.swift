@@ -7,8 +7,6 @@ struct NetoApp: App {
         WindowGroup {
             ContentView()
         }
-        // İŞTE BU SATIR VERİLERİNİ TUTAN KASA!
-        // Bu satır olmazsa veriler kaydolmaz.
         .modelContainer(for: Expense.self)
     }
 }
