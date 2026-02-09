@@ -1,4 +1,9 @@
 NetoApp
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/c677bb97-3092-42be-8550-907d6d16b33f" width="250" alt="Main Dashboard" />
+  <img src="https://github.com/user-attachments/assets/34595405-71f4-4332-9763-224a078e32a7" width="250" alt="Expense List" />
+  <img src="https://github.com/user-attachments/assets/0e58bce6-826d-48f1-9244-74fa973d697f" width="250" alt="Summary View" />
+</p>
 NetoApp is a dedicated personal finance management application developed for iOS. The project demonstrates the implementation of modern Apple frameworks to provide a seamless, offline-first user experience for tracking income and expenses.
 
 Core Features
